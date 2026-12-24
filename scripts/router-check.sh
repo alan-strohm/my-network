@@ -27,8 +27,8 @@ DHCP_CONF=$(cat /run/dnsmasq.dhcp.conf.d/*.conf 2>/dev/null || true)
 
 # Verify the gateway hardware model is still UDM-SE
 check "Gateway model is UDM-SE" grep -q 'UDM-SE' <<<"$DEV_INFO"
-# Verify the UDM-SE base OS is Debian 11 (bullseye)
-check "Base OS is Debian 11 (bullseye)" grep -q 'bullseye' <<<"$OS_RELEASE"
+# Verify the UDM-SE base OS is Debian 13 (trixie)
+check "Base OS is Debian 13 (trixie)" grep -q 'trixie' <<<"$OS_RELEASE"
 # Verify WAN1 (eth8) is UP with an IP in 192.168.0.0/24
 check "WAN1 (eth8) is UP in 192.168.0.0/24" grep -Eq '^eth8[[:space:]]+UP[[:space:]]+192\.168\.0\.[0-9]+/24' <<<"$IF_ADDRS"
 # Verify Admin VLAN 1 bridge (br0) has gateway IP 10.0.1.1/24

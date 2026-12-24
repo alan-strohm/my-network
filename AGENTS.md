@@ -16,7 +16,7 @@ This repository documents a UniFi-based home network and provides read-only CLI 
 
 ## Verified Baseline
 
-- **Gateway:** UniFi Dream Machine SE (`UDM-SE`), UniFi OS `5.1.35` (`unifi-core 5.1.132`, Debian 11 Bullseye), UniFi Network `10.6.109` (`unifi-native 10.6.109-36013-1`)
+- **Gateway:** UniFi Dream Machine SE (`UDM-SE`), UniFi OS `6.0.19` (`unifi-core 6.0.132`, Debian 13 Trixie), UniFi Network `11.1.61` (`unifi-native 11.1.61-38169-1`)
 - **UniFi Infrastructure (7 adopted devices, all ONLINE on `Admin` `10.0.1.0/24`):**
   - 1× Gateway (`UDM-SE`), 2× PoE switches (`US 24 PoE 250W`, `USW Ultra 60W`), 4× Access Points (`1× U7 Pro`, `2× AC Pro`, `1× AC IW`)
 - **WAN & Policy Routing:**

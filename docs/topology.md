@@ -5,7 +5,7 @@ _Focuses on network structure, hardware roles, VLANs, routing, and DNS rather th
 ## Gateway / Router
 
 - **Model:** UniFi Dream Machine SE (`UDM-SE`, family `UDM`, Subsystem ID `ea2c`)
-- **Software:** UniFi OS `5.1.35` (`unifi-core 5.1.132`, Debian GNU/Linux 11 Bullseye), UniFi Network `10.6.109` (`unifi-native 10.6.109-36013-1`)
+- **Software:** UniFi OS `6.0.19` (`unifi-core 6.0.132`, Debian GNU/Linux 13 Trixie), UniFi Network `11.1.61` (`unifi-native 11.1.61-38169-1`)
 - **Management interfaces:**
   - SSH on `10.0.1.1:22` (`root@10.0.1.1`)
   - HTTPS Web UI & official Integration API v1 on `10.0.1.1:443` (`/proxy/network/integration/v1/...`, `nginx`, self-signed TLS)
@@ -19,7 +19,7 @@ _Focuses on network structure, hardware roles, VLANs, routing, and DNS rather th
 
 All adopted UniFi infrastructure (7 devices total) is managed on the `Admin` VLAN (`10.0.1.0/24`):
 
-- **Gateway (1):** `UDM-SE` (FW `5.1.35`)
+- **Gateway (1):** `UDM-SE` (FW `6.0.19`)
 - **Switches (2):**
   - Primary PoE switch: `US 24 PoE 250W` (FW `7.6.11`)
   - Secondary PoE switch: `USW Ultra 60W` (FW `2.1.8`)
