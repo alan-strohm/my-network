@@ -1,1 +1,47 @@
-TODO
+# my-netcheck
+
+CLI assumption verification and architecture documentation for a home network built around a UniFi Dream Machine SE (`UDM-SE`).
+
+## Goals & Documentation Philosophy
+
+- **Architecture over inventory:** Document the network's structure, routing, VLANs, DNS, Wi-Fi roles, and firewall policies in general terms rather than inventorying individual client devices.
+- **Exact where structure matters:** Record exact VLAN IDs, subnet CIDR ranges, DHCP ranges, upstream DNS, routing tables, and firewall/NAT policies.
+- **Pragmatic naming:** Keep personal details light where reasonable (for example `<Site>` for Wi-Fi SSID prefixes like `<Site>NoT`, `<Site>Admin`, `<Site>2G`, `<Site>NoT2G`) without over-parameterizing short names like `vadmin` and `vnot`.
+- **Official interfaces & durable checks:** Use standard Linux CLI tools over SSH for OS/routing checks and the official local UniFi Network Integration API v1 for UniFi application configuration.
+
+## Usage (NixOS)
+
+`scripts/netcheck.sh` loads its dependencies via a Nix shebang (`#!/usr/bin/env nix`), runs local Admin LAN checks, streams `scripts/router-check.sh` to the UDM-SE over SSH, and runs `scripts/unifi-api.sh` when `UNIFI_API_KEY` is set in your environment:
+
+```bash
+UNIFI_API_KEY=... ./scripts/netcheck.sh
+```
+
+Or export it in your shell session first:
+
+```bash
+export UNIFI_API_KEY=...
+./scripts/netcheck.sh
+```
+
+### Creating a Read-Only UniFi Network API Key
+
+UniFi API keys inherit the current role of the admin account that created them, and `View Only` admins cannot access the Integrations UI directly:
+
+1. Create a dedicated local admin account in UniFi OS, temporarily give it permission to create an API key, and generate a key under **Settings → Control Plane → Integrations**.
+2. Immediately downgrade that dedicated local account back to **View Only** and save.
+3. `scripts/unifi-api.sh` automatically verifies on every run that `UNIFI_API_KEY` cannot write (by sending a harmless `DELETE` to a non-existent DNS policy UUID and asserting `HTTP 403`).
+
+> **Note on `ping`:** `scripts/netcheck.sh` intentionally omits `nixpkgs#iputils` from `nix shell` so NixOS uses its setuid wrapper (`/run/wrappers/bin/ping`) instead of shadowing it with an unprivileged store binary.
+
+## Repository Layout
+
+- `AGENTS.md` — Entry point for AI agents (documentation scope, safety rules, verified baseline).
+- `scripts/netcheck.sh` — Local NixOS entrypoint (local checks + SSH router check + official API check).
+- `scripts/router-check.sh` — Read-only Linux/OS checks executed on the UDM-SE over SSH.
+- `scripts/unifi-api.sh` — Read-only official UniFi Network Integration API v1 checks (including read-only key assertion).
+- `docs/topology.md` — Gateway, UniFi backbone, VLANs, subnets, routing, and DNS.
+- `docs/firewall.md` — Zone-Based Firewall zones, 3-tier segmentation, NoT no-internet model, VPN kill-switch, and port forwards.
+- `docs/conventions.md` — VLAN numbering, addressing, DNS domain, and Wi-Fi SSID conventions.
+- `docs/runbooks.md` — Practical CLI debugging and verification recipes for this network.
+- `TODO.md` — Planned network improvements and open items requiring more research.

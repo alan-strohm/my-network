@@ -1,0 +1,10 @@
+# Local secrets and credentials
+.env
+.env.*
+*.key
+*.pem
+*.unf
+
+# Local raw command outputs / temporary snapshots
+snapshots/
+*.local.log
