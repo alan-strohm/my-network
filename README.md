@@ -34,9 +34,33 @@ UniFi API keys inherit the current role of the admin account that created them, 
 
 > **Note on `ping`:** `scripts/netcheck.sh` intentionally omits `nixpkgs#iputils` from `nix shell` so NixOS uses its setuid wrapper (`/run/wrappers/bin/ping`) instead of shadowing it with an unprivileged store binary.
 
+## Nix / `home-manager` & Nushell Tools
+
+Export `my-network` tools into NixOS / `nix-darwin` / `home-manager` by adding this repository as a flake input (using SSH so no GitHub PAT is needed in `nix.conf`):
+
+```nix
+inputs.my-network = {
+  url = "git+ssh://git@github.com/alan-strohm/my-network.git";
+  flake = true;
+};
+```
+
+Then include `inputs.my-network.homeManagerModules.default` in your `home-manager` modules. When `programs.nushell.enable` is true, it loads the `unifi` Nushell module automatically:
+
+```nu
+unifi api-get /sites
+unifi api-get /sites/<siteId>/devices?limit=100
+unifi api-get /sites --key-name unifi/other-key
+```
+
+- Reads the API key from `passage show unifi/api-readonly-key` by default (override with `--key-name`/`-k`, or set `$env.UNIFI_API_KEY`).
+- Targets `https://10.0.1.1/proxy/network/integration/v1` by default (override with `--base-url`/`-b` or `$env.UNIFI_BASE_URL`).
+
 ## Repository Layout
 
 - `AGENTS.md` — Entry point for AI agents (documentation scope, safety rules, verified baseline).
+- `flake.nix` / `nix/home-manager.nix` — `home-manager` module exporting `my-network` tools into Nushell.
+- `nu/unifi.nu` — Read-only Nushell `unifi` module (`unifi api-get`, backed by `passage`).
 - `scripts/netcheck.sh` — Local NixOS entrypoint (local checks + SSH router check + official API check).
 - `scripts/router-check.sh` — Read-only Linux/OS checks executed on the UDM-SE over SSH.
 - `scripts/unifi-api.sh` — Read-only official UniFi Network Integration API v1 checks (including read-only key assertion).
