@@ -1,4 +1,4 @@
-# my-netcheck
+# my-network
 
 CLI assumption verification and architecture documentation for a home network built around a UniFi Dream Machine SE (`UDM-SE`).
 
