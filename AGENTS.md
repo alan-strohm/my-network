@@ -1,6 +1,6 @@
 # AGENTS.md — Home Network Guide
 
-This repository documents a UniFi-based home network and provides read-only CLI scripts (`scripts/netcheck.sh`, `scripts/router-check.sh`, `scripts/unifi-api.sh`) and Nushell tools (`nu/unifi.nu`, exported via `flake.nix` / `nix/home-manager.nix`) to verify documented assumptions and query the local UniFi API.
+This repository documents a UniFi-based home network and provides read-only CLI scripts (`scripts/netcheck.sh`, `scripts/router-check.sh`, `scripts/unifi-api.sh`) and Nushell tools (`nu/unifi.nu`, `nu/unifi-api-get.nu`, exported via `flake.nix` / `nix/`) to verify documented assumptions and query the local UniFi API.
 
 ## Documentation Philosophy
 
@@ -11,8 +11,8 @@ This repository documents a UniFi-based home network and provides read-only CLI 
 ## Safety & Script Rules
 
 - Keep all scripts and Nushell commands **read-only** and simple, with a one-line comment explaining each command.
-- Pass `UNIFI_API_KEY` via environment variable or read on demand from `passage` (default `unifi/api-readonly-key` in `nu/unifi.nu`; never commit secrets or auto-load `.env` files); `scripts/unifi-api.sh` asserts on every run that the key is read-only (`HTTP 403` on a harmless `DELETE` of a non-existent UUID).
-- On NixOS, declare local script dependencies via `#!/usr/bin/env nix` and `#! nix shell nixpkgs#<pkg> ... --command bash` (leave out `iputils` so `/run/wrappers/bin/ping` is used), and export reusable tools via `homeManagerModules.default` (`flake.nix` / `nix/home-manager.nix`).
+- Pass `UNIFI_API_KEY` via environment variable or read on demand from `passage` (default `unifi/api-readonly-key` in `nu/unifi.nu`, pinned to `pkgs.passage` when packaged; never commit secrets or auto-load `.env` files); `scripts/unifi-api.sh` asserts on every run that the key is read-only (`HTTP 403` on a harmless `DELETE` of a non-existent UUID).
+- On NixOS, declare local script dependencies via `#!/usr/bin/env nix` and `#! nix shell nixpkgs#<pkg> ... --command bash` (leave out `iputils` so `/run/wrappers/bin/ping` is used), and export reusable tools via `packages.<system>.{default,nu,unifi-api-get}` and `homeManagerModules.default` (`programs.my-network.enable`).
 
 ## Verified Baseline
 

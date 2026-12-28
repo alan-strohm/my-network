@@ -36,7 +36,16 @@ UniFi API keys inherit the current role of the admin account that created them, 
 
 ## Nix / `home-manager` & Nushell Tools
 
-Export `my-network` tools into NixOS / `nix-darwin` / `home-manager` by adding this repository as a flake input (using SSH so no GitHub PAT is needed in `nix.conf`):
+### Flake Outputs
+
+- `packages.<system>.nu` — Interactive Nushell with the `unifi` module autoloaded (`nix run <repo>#nu` or `nix shell <repo>#nu -c nu`).
+- `packages.<system>.unifi-api-get` — POSIX CLI wrapper around `unifi api-get` that outputs JSON (`nix run <repo>#unifi-api-get -- /sites`).
+- `packages.<system>.default` — Bundles `nu` and `unifi-api-get` (`nix shell <repo> -c nu`, `nix shell <repo> -c unifi-api-get /sites`).
+- `homeManagerModules.default` — Installs `unifi-api-get` into `home.packages` and loads the `unifi` module into `programs.nushell` when `programs.my-network.enable = true;`.
+
+### `home-manager` Integration
+
+Add this repository as a flake input, include `inputs.my-network.homeManagerModules.default`, and enable `programs.my-network.enable = true;`:
 
 ```nix
 inputs.my-network = {
@@ -45,7 +54,7 @@ inputs.my-network = {
 };
 ```
 
-Then include `inputs.my-network.homeManagerModules.default` in your `home-manager` modules. When `programs.nushell.enable` is true, it loads the `unifi` Nushell module automatically:
+### `unifi api-get` / `unifi-api-get`
 
 ```nu
 unifi api-get /sites
@@ -53,14 +62,14 @@ unifi api-get /sites/<siteId>/devices?limit=100
 unifi api-get /sites --key-name unifi/other-key
 ```
 
-- Reads the API key from `passage show unifi/api-readonly-key` by default (override with `--key-name`/`-k`, or set `$env.UNIFI_API_KEY`).
+- Reads the API key from `passage show unifi/api-readonly-key` by default (using `pkgs.passage` when packaged; override with `--key-name`/`-k`, or set `$env.UNIFI_API_KEY`).
 - Targets `https://10.0.1.1/proxy/network/integration/v1` by default (override with `--base-url`/`-b` or `$env.UNIFI_BASE_URL`).
 
 ## Repository Layout
 
 - `AGENTS.md` — Entry point for AI agents (documentation scope, safety rules, verified baseline).
-- `flake.nix` / `nix/home-manager.nix` — `home-manager` module exporting `my-network` tools into Nushell.
-- `nu/unifi.nu` — Read-only Nushell `unifi` module (`unifi api-get`, backed by `passage`).
+- `flake.nix` / `nix/packages.nix` / `nix/home-manager.nix` — Flake packages (`default`, `nu`, `unifi-api-get`) and `home-manager` module (`programs.my-network.enable`).
+- `nu/unifi.nu` / `nu/unifi-api-get.nu` — Read-only Nushell `unifi` module and POSIX JSON CLI entrypoint.
 - `scripts/netcheck.sh` — Local NixOS entrypoint (local checks + SSH router check + official API check).
 - `scripts/router-check.sh` — Read-only Linux/OS checks executed on the UDM-SE over SSH.
 - `scripts/unifi-api.sh` — Read-only official UniFi Network Integration API v1 checks (including read-only key assertion).

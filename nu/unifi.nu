@@ -4,6 +4,8 @@
 const DEFAULT_BASE_URL = "https://10.0.1.1/proxy/network/integration/v1"
 # Default passage entry storing the read-only UniFi API key
 const DEFAULT_PASSAGE_KEY = "unifi/api-readonly-key"
+# Default passage executable (replaced with a Nix store path when packaged)
+const DEFAULT_PASSAGE_BIN = "passage"
 
 # Resolve the UniFi API key from $env.UNIFI_API_KEY (unless overridden) or passage.
 def resolve-api-key [
@@ -19,7 +21,7 @@ def resolve-api-key [
 
   # Read the first line from passage so trailing metadata lines are ignored
   let entry = ($passage_key | default $DEFAULT_PASSAGE_KEY)
-  let raw = (^passage show $entry)
+  let raw = (run-external $DEFAULT_PASSAGE_BIN "show" $entry)
   let key_lines = ($raw | lines)
   let key = if ($key_lines | is-empty) { "" } else { $key_lines.0 | str trim }
   if ($key | is-empty) {
